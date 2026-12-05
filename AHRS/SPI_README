@@ -1,0 +1,245 @@
+
+	STM32 Nucleo F411RE SPI cheat sheet
+
+SPI
+	SPI1
+	   SCK: PA5, PB3
+	   MISO: PA6, PB4
+	   MOSI: PA7, PB5
+	SPI2
+	   SCK: PB10, PB13, PC7, PD3
+	   MISO: PC2, PB14
+	   MOSI: PC3, PB15
+	SPI3
+	   SCK: PB12, PC10, PB3
+	   MISO: PC11, PB4
+	   MOSI: PC12, PD6, PB5
+	SPI4
+	   SCK: PB13
+	   MOSI: PA1
+	   MISO: PA11
+	SPI5
+	   SCK: PB0
+	   MOSI: PA10, PB8
+	   MISO: PA12
+
+
+-------------------------------------------------------------------
+Clock Enable Register (32 bits) for GPIO A, B, C, D, E, H: RCC->AHB1ENR
+        GPIOAEN: bit 0
+        GPIOBEN: bit 1
+        GPIOCEN: bit 2
+        GPIODEN: bit 3
+        GPIOEEN: bit 4
+        GPIOHEN: bit 7
+
+
+GPIO Port Mode Register (32 bits): GPIOx->MODER
+        Bits 2y:2y+1 where MODERy[1:0]: Port x configuration bits (y = 0...15)
+                ex: PA9 as Alternate Function
+                        Port A Pin 9
+                        2(9): 2(9)+1 = bits 18:19
+                   thus: GPIOA->MODER &= ~(1U<<18) and GPIOA->MODER |= (1U<<19)
+
+        Configuration:
+        00: Input (reset state)
+        01: General Purpose Output Mode
+        10: Alternate Function Mode
+        11: Analog Mode
+
+Alternate Function Registers:
+        lower register = GPIOx->AFR[0] ; Pins 0 - 7
+
+      |31 30 29 28|  |27 26 25 24|  |23 22 21 20|  |19 18 17 16|
+      | AFRL7[3:0]|  | AFRL6[3:0]|  | AFRL5[3:0]|  | AFRL4[3:0]|
+
+      |15 14 13 12|  | 11 10 9 8 |  | 7 6 5 4  |  | 3 2 1 0  |
+      | AFRL3[3:0]|  | AFRL2[3:0]|  |AFRL1[3:0]|  |AFRL0[3:0]|
+
+
+        higher register: GPIOx->AFR[1] ; Pins 8 - 15
+
+      |31 30 29 28|  |27 26 25 24|  |23 22 21 20|  |19 18 17 16|
+      |AFRH15[3:0]|  |AFRH14[3:0]|  |AFRH13[3:0]|  |AFRH12[3:0]|
+
+      |15 14 13 12|  | 11 10 9 8 |  | 7 6 5 4  |  | 3 2 1 0  |
+      |AFRH11[3:0]|  |AFRH10[3:0]|  |AFRH9[3:0]|  |AFRH8[3:0]|
+
+
+        AF0 (system) ---------> 0000
+        AF1 (TIM1/TIM2) ------> 0001
+        AF2 (TIM3..5) --------> 0010
+        AF3 (TIM9..11) -------> 0011
+        AF4 (I2C1..3) --------> 0100
+        AF5 (SPI1..4) --------> 0101
+        AF6 (SPI3..5) --------> 0110
+        AF7 (USART1..2)-------> 0111
+        AF8 (USART6) ---------> 1000
+        AF9 (I2C2..3) --------> 1001
+        AF10 (OTG_FS) --------> 1010
+        AF11 -----------------> 1011
+        AF12 (SDIO) ----------> 1100
+        AF13 -----------------> 1101
+        AF14 -----------------> 1110
+        AF15 (EVENTOUT) ------> 1111
+
+
+GPIO port bit set/reset register: GPIOx->BSSR
+
+	|31  | |30  | |29  | |28  | |27  | |26  | |25 | |24 | |23 | |22 | |21 | |20 | |19 | |18 | |17 | |16 |
+	|BR15| |BR14| |BR13| |BR12| |BR11| |BR10| |BR9| |BR8| |BR7| |BR6| |BR5| |BR4| |BR3| |BR2| |BR1| |BR0|
+
+      |15  | |14  | |13  | |12  | |11  ||10  | |9  | |8  | |7  | |6  | |5  | |4  | |3  | |2  | |1  | |0  |
+      |BS15| |BS14| |BS13| |BS12| |BS11||BS10| |BS9| |BS8| |BS7| |BS6| |BS5| |BS4| |BS3| |BS2| |BS1| |BS0|
+
+
+Clock Enable Register for Peripherals: RCC->APB1ENR and RCC->APB2ENR
+        RCC->APB1ENR
+                TIM2EN: bit 0
+                TIM3EN: bit 1
+                TIM4EN: bit 2
+                TIM5EN: bit 3
+                WWDGEN: bit 11
+                SPI2EN: bit 14
+                SPI3EN: bit 15
+                USART2EN: bit 17
+                I2C1EN: bit 21
+                I2C2EN: bit 22
+                I2C3EN: bit 23
+                PWREN: bit 28
+        RCC->APB2ENR
+                TIM1EN: bit 0
+                USART1EN: bit 4
+                USART6EN: bit 5
+                ADC1EN: bit 8
+                SDIOEN: bit 11
+                SPI1EN: bit 12
+                SPI4EN: bit 13
+                SYSCFGEN: bit 14
+                TIM9EN: bit 16
+                TIM10EN: bit 17
+                TIM11EN: bit 18
+                SPI5EN: bit 20
+
+
+
+
+SPI Control Register 1: SPIx->CR1
+
+	|15  | |14  | |13 | |12  | |11 | |10  | |9  | |8  | |7    | |6  | |5  4  3 | |2   | |1   | |0   |
+        |BIDI| |BIDI| |CRC| |CRC | |DFF| |RX  | |SSM| |SSI| |LSB  | |SPE| |BR [2:0]| |MSTR| |CPOL| |CPHA|
+        |MODE| |OE  | |E  | |NEXT|       |ONLY|             |FIRST|
+
+	BIDIMODE: bidirectional data mode enable
+		     0: 2-line unidirectinoal data mode
+		     1: 1-line bidirectional data mdoe
+	BIDOE: Output enable in bidirectional mode
+	CRCEN: Hardware CRC calculation enable
+	CRCNEXT: CRC transfer next
+	DFF: data frame format
+		0: 8-bit frame format is selected for transmission/reception
+		1: 16-bit frame format is selected for transmission/reception
+	RXONLY: Receive only
+		0: full duplex (transmit and receive)
+		1: output disabled (receive only mode)
+	SSM: Software slave management
+		Who controls the chip select?
+		0: hardware
+		1: software
+	SSI: Internal slave select
+		Fake NSS level used when SSM = 1
+		0: NSS internally low
+		1: NSS internally high (good for master mode)
+	LSBFIRST: frame format
+		0: MSB transmitted first
+		1: LSB transmitted first
+	SPE: SPI enable
+	BR[2:0]: baudrate control
+		000: f_pclk/2
+		001: f_pclk/4
+		010: f_pclk/8
+		011: f_pclk/16
+		100: f_pclk/32
+		101: f_pclk/64
+		110: f_pclk/128
+		111: f_pclk/256
+	MSTR: Master selection
+		0: slave configuration
+		1: master configuration
+	CPOL: clock polarity
+		0: CK to 0 when idle
+		1: CK to 1 when idle
+	CPHA: clock phase
+		0: the first transition is the first data capture edge
+		1: the second transition is the first data catpure edge
+
+
+SPI Control Register 2: SPIx->CR2
+	Bit 7: TXEIE = Tx buffer empty interrupt enable
+	Bit 6: RXNEIE = RX buffer not empty interrupt enable
+	Bit 5: ERRIE = Error interrupt enable
+	Bit 4: FRF = Frame format
+		0: SPI Motorola mode
+		1: SPI TI mode
+	Bit 2: SSOE = SS ouput enable (for master mode with hardware NSS management only)
+		0: cell can work in multimaster configuration
+		1: cell cannot work in a multimaster environemnt
+	Bit 1: TXDMAEN = Tx buffer DMA enable
+	Bit 0: RXDMAEN = Rx buffer DMA enable
+
+
+SPI Status Register: SPIx->SR
+	Bit 8: FRE = frma format error
+	Bit 7: BSY = busy flag
+	Bit 6: OVR = overrun flag flag
+	Bit 5: MODF = mode fault
+	Bit 4: CRCERR = crc error flag
+	Bit 3: UDR = undderun flag
+	Bit 2: CHSIDE = channel side
+		0: channel left has to be transmitted or has been received
+		1: channel right has to be transmitted or has been received
+	Bit 1: TXE = transmit buffer empty
+	Bit 0: RXNE = receive buffer not empty
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
