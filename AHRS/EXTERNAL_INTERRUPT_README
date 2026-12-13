@@ -1,0 +1,108 @@
+
+                      STM32 Nucleo F411RE External Interrupt Cheat Sheet
+		      ----------------------------------------------------
+-------------------------------------------------------------------
+Clock Enable Register (32 bits) for GPIO A, B, C, D, E, H: RCC->AHB1ENR
+        GPIOAEN: bit 0
+        GPIOBEN: bit 1
+        GPIOCEN: bit 2
+        GPIODEN: bit 3
+        GPIOEEN: bit 4
+        GPIOHEN: bit 7
+
+
+GPIO Port Mode Register (32 bits): GPIOx->MODER
+        Bits 2y:2y+1 where MODERy[1:0]: Port x configuration bits (y = 0...15)
+                ex: PA9 as Alternate Function
+                        Port A Pin 9
+                        2(9): 2(9)+1 = bits 18:19
+                   thus: GPIOA->MODER &= ~(1U<<18) and GPIOA->MODER |= (1U<<19)
+
+        Configuration:
+        00: Input (reset state)
+        01: General Purpose Output Mode
+        10: Alternate Function Mode
+        11: Analog Mode
+
+Clock Enable Register for Peripherals: RCC->APB1ENR and RCC->APB2ENR
+        RCC->APB1ENR
+                TIM2EN: bit 0
+                TIM3EN: bit 1
+                TIM4EN: bit 2
+                TIM5EN: bit 3
+                WWDGEN: bit 11
+                SPI2EN: bit 14
+                SPI3EN: bit 15
+                USART2EN: bit 17
+                I2C1EN: bit 21
+                I2C2EN: bit 22
+                I2C3EN: bit 23
+                PWREN: bit 28
+        RCC->APB2ENR
+                TIM1EN: bit 0
+                USART1EN: bit 4
+                USART6EN: bit 5
+                ADC1EN: bit 8
+                SDIOEN: bit 11
+                SPI1EN: bit 12
+                SPI4EN: bit 13
+                SYSCFGEN: bit 14  ***enables the clock for system configuration controller (SYSCFG)--> connects GPIO pin to an EXTI line
+                TIM9EN: bit 16
+                TIM10EN: bit 17
+                TIM11EN: bit 18
+                SPI5EN: bit 20
+
+SYSCFG External Interrupt Configuration Register
+	SYSCFG->EXTICR[0]
+		EXTI0: bits 0-3
+		EXTI1: bits 4-7
+		EXTI2: bits 8-11
+		EXTI3: bits 12-15
+	SYSCFG->EXTICR[1]
+                EXTI4: bits 0-3
+                EXTI5: bits 4-7
+                EXTI6: bits 8-11
+                EXTI7: bits 12-15
+	SYSCFG->EXTICR[2]
+                EXTI8: bits 0-3
+                EXTI9: bits 4-7
+                EXTI10: bits 8-11
+                EXTI11: bits 12-15
+        SYSCFG->EXTICR[3]
+                EXTI12: bits 0-3
+                EXTI13: bits 4-7
+                EXTI14: bits 8-11
+                EXTI15: bits 12-15
+
+	Configuration:
+	0000: PA[x] pin
+	0001: PB[x] pin
+	0010: PC[x] pin
+	0011: PD[x] pin
+	0100: PE[x] pin
+	0101: Reserved
+	0110: Reserved
+	0111: PH[x] pin
+
+Interrupt Mask Register: EXTI->IMR
+	|31| |30| |29| |28| |27| |26| |25| |24| |23| |22  | |21  | |20| |19 | |18  | |17  | |16  |
+        |                       Reserved           | |MR22| |MR21| |Reserved| |MR18| |MR17| |MR16|
+
+        |15  | |14  | |13  | |12  | |11  | |10  | |9  | |8  | |7  | |6  | |5  | |4  | |3  | |2  | |1  | |0  |
+        |MR15| |MR14| |MR13| |MR12| |MR11| |MR10| |MR9| |MR8| |MR7| |MR6| |MR5| |MR4| |MR3| |MR2| |MR1| |MR0|
+
+Falling Trigger Selection Register: EXTI_FTSR
+	|31| |30| |29| |28| |27| |26| |25| |24| |23| |22  | |21  | |20| |19 | |18  | |17  | |16  |
+        |                       Reserved           | |TR22| |TR21| |Reserved| |TR18| |TR17| |TR16|
+
+        |15  | |14  | |13  | |12  | |11  | |10  | |9  | |8  | |7  | |6  | |5  | |4  | |3  | |2  | |1  | |0  |
+        |TR15| |TR14| |TR13| |TR12| |TR11| |TR10| |TR9| |TR8| |TR7| |TR6| |TR5| |TR4| |TR3| |TR2| |TR1| |TR0|
+
+NVIC external interrupt handles from stm32f411xe.h
+  	EXTI0_IRQn                 
+  	EXTI1_IRQn                  
+	EXTI2_IRQn                  
+  	EXTI3_IRQn                  
+  	EXTI4_IRQn
+  	EXTI9_5_IRQn
+  	EXTI15_10_IRQn
