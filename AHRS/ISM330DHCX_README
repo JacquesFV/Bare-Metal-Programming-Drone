@@ -1,0 +1,42 @@
+
+ISM330DHCX Cheat Sheet
+
+Control Register 3: CTRL3_C
+	bit 0: SW_RESET = sofware reset
+		0: normal mode
+		1: reset device
+	bit 2: IF_INC = register address automatically incremented during a multiple byte access with a serial interface
+	bit 3: SIM = SPI Serial Interface Mode selection
+		0: 4 wire interface
+		1: 3 wire interface
+	bit 4: PP_OD = push-pull/open-drain selection on INT1 and INT2 pins; must be set to '0' when H_LACTIVE is set to '1'
+		0: push-pull mode
+		1: open-drain mode
+	bit 5: H_LACTIVE = interrupt activation level
+		0: interrupt outpins active high
+		1: interrupt output pins active low
+	bit 6: BDU = Block Data Update
+		0: continuous update
+		1: output registers are not updated until MSB and LSB habe been read
+	bit 7: BOOT: Reboots memory conent
+		
+
+
+
+
+
+SPI Read
+The SPI read command is performed with 16 clock pulses. A multiple byte read command is performed by adding
+blocks of 8 clock pulses to the previous one.
+bit 0: READ bit. The value is 1.
+bit 1-7: address AD(6:0). This is the address field of the indexed register.
+bit 8-15: data DO(7:0) (read mode). This is the data that will be read from the device (MSb first).
+bit 16-...: data DO(...-8). Further data in multiple byte reads
+
+SPI Write
+The SPI write command is performed with 16 clock pulses. A multiple byte write command is performed by adding
+blocks of 8 clock pulses to the previous one.
+bit 0: WRITE bit. The value is 0.
+bit 1 -7: address AD(6:0). This is the address field of the indexed register.
+bit 8-15: data DI(7:0) (write mode). This is the data that is written inside the device (MSb first).
+bit 16-... : data DI(...-8). Further data in multiple byte writes.
