@@ -1,7 +1,7 @@
 
 ISM330DHCX Cheat Sheet
 
-Control Register 3: CTRL3_C
+Control Register 3: CTRL3_C (0x12)
 	bit 0: SW_RESET = sofware reset
 		0: normal mode
 		1: reset device
@@ -15,11 +15,73 @@ Control Register 3: CTRL3_C
 	bit 5: H_LACTIVE = interrupt activation level
 		0: interrupt outpins active high
 		1: interrupt output pins active low
-	bit 6: BDU = Block Data Update
+	bit 6: BDU = Block Data Update; prevents half-old/half-new samples
 		0: continuous update
-		1: output registers are not updated until MSB and LSB habe been read
+		1: output registers are not updated until MSB and LSB have been read
 	bit 7: BOOT: Reboots memory conent
-		
+
+Accelerometer Control Register 1: CTRL1_XL (0x10)
+     bits 7-4: ODR_XL = accelerometer ODR (output data rate) selection
+	|ODR_XL3| |ODR_XL2| |ODR_XL1| |ODR_XL0| |ODR selection [Hz] when XL_HM_MODE = 1 in CTRL6_C (15h)| |ODR selection [Hz] when XL_HM_MODE = 0 in CTRL6_C (15h)|
+        |   0   | |   0   | |   0   | |   0   | |Power-down                                             | |Power-down                                             |
+        |   1   | |   0   | |   1   | |   1   | |1.6 Hz (low power only)                                | |N.A.                                                   |
+        |   0   | |   0   | |   0   | |   1   | |12.5 Hz (low power)                                    | |12.5 Hz (high performance)                             |
+        |   0   | |   0   | |   1   | |   0   | |26 Hz (low power)                                      | |26 Hz (high performance)                               |
+        |   0   | |   0   | |   1   | |   1   | |52 Hz (low power)                                      | |52 Hz (high performance)                               |
+        |   0   | |   1   | |   0   | |   0   | |104 Hz (normal mode)                                   | |104 Hz (high performance)                              |
+        |   0   | |   1   | |   0   | |   1   | |208 Hz (normal mode)                                   | |208 Hz (high performance)                              |
+        |   0   | |   1   | |   1   | |   0   | |416 Hz (high performance)                              | |416 Hz (high performance)                              |
+        |   0   | |   1   | |   1   | |   1   | |833 Hz (high performance)                              | |833 Hz (high performance)                              |
+        |   1   | |   0   | |   0   | |   0   | |1.66 kHz (high performance)                            | |1.66 kHz (high performance)                            |
+        |   1   | |   0   | |   0   | |   1   | |3.33 kHz (high performance)                            | |3.33 kHz (high performance)                            |
+        |   1   | |   0   | |   1   | |   0   | |6.66 kHz (high performance)                            | |6.66 kHz (high performance)                            |
+        |   1   | |   1   | |   x   | |   x   | |Not allowed                                            | |Not allowed                                            |
+    bits 3-2: FS = accelerometer full-scale selection
+    	00: +- 2g (default)
+	01: +- 16g 
+	10: +- 4g
+	11: +- 8g
+    bit 1: LPF2_XL_EN = acceleromeer high-resolution selection
+    	0:ouput from frist state digital filtering selected (default)
+	1: output from LPF2 second filtering stage selected
+
+Gyroscope Control Register 2: CTRL2_G (0x11)
+      bits 7-4: ODR_G = gyroscope ODR (output data rate) selection
+        |ODR_G3 | |ODR_G2 | |ODR_G1 | |ODR_G0 | |ODR selection [Hz] when XL_HM_MODE = 1 in CTRL6_C (15h)| |ODR selection [Hz] when XL_HM_MODE = 0 in CTRL6_C (15h)|
+        |   0   | |   0   | |   0   | |   0   | |Power-down                                             | |Power-down                                             |
+        |   0   | |   0   | |   0   | |   1   | |12.5 Hz (low power)                                    | |12.5 Hz (high performance)                             |
+        |   0   | |   0   | |   1   | |   0   | |26 Hz (low power)                                      | |26 Hz (high performance)                               |
+        |   0   | |   0   | |   1   | |   1   | |52 Hz (low power)                                      | |52 Hz (high performance)                               |
+        |   0   | |   1   | |   0   | |   0   | |104 Hz (normal mode)                                   | |104 Hz (high performance)                              |
+        |   0   | |   1   | |   0   | |   1   | |208 Hz (normal mode)                                   | |208 Hz (high performance)                              |
+        |   0   | |   1   | |   1   | |   0   | |416 Hz (high performance)                              | |416 Hz (high performance)                              |
+        |   0   | |   1   | |   1   | |   1   | |833 Hz (high performance)                              | |833 Hz (high performance)                              |
+        |   1   | |   0   | |   0   | |   0   | |1.66 kHz (high performance)                            | |1.66 kHz (high performance)                            |
+        |   1   | |   0   | |   0   | |   1   | |3.33 kHz (high performance)                            | |3.33 kHz (high performance)                            |
+        |   1   | |   0   | |   1   | |   0   | |6.66 kHz (high performance)                            | |6.66 kHz (high performance)                            |
+        |   1   | |   0   | |   1   | |   1   | |Not available                                          | |Not available                                          |
+      bits 3-2: FS = gyroscope chain full-scale selection
+      	00: +- 250 dps
+	01: +- 500 dps
+	10: +- 1000 dps
+	11: +- 2000 dps
+     bit 1: FS_125 = selects gyro full-scale +- 125 dps
+     bit 0: FS_4000 = selects gyro chain full-scale +-4000 dps
+
+Counter Batch Data Rate Register 1: COUNTER_BDR_REG1 (0xBh)
+	bit 0: CNT_BDR_TH_8 = \
+	bit 1: CNT_BDR_TH_9 = \
+	bit 2: CNT_BDR_TH_10 = sets the threshold for the internal counter of batch events
+	bit 5: TRIG_COUNTER_BDR = selects the trigger for the internal counter of batch events between XL and gyro
+		0: XL batch event
+		1: gyro batch event
+	bit 6: RST_COUNTER_BDR = resets the internal counter of batch events for a single sensor
+	bit 7: dataready_pulsed 
+		0: data-ready latched mode
+		1: data-ready pulsed mode; necessary to set interrupt as a pulse for stm32 exti
+
+
+
 
 
 
